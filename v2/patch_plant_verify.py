@@ -164,14 +164,30 @@ def probe_one_plant(page, events):
                        "plot_no":plot_no,"x":round(x,1),"y":round(y,1)})
         print("[VISION]",events[-1],flush=True)
 
-        page.mouse.click(377,687)
+        # 2026-12 新版选种面板：旧坐标 (377,687) 落在灵植图片上，
+        # 当前实际选择热区在同一列下方的浅色数量/选择条附近。
+        # 仍选第二列，避免改变原来使用的灵植种类。
+        choice_x,choice_y=377.0,721.0
+        page.mouse.click(choice_x,choice_y)
         events.append({"t":round(time.time(),2),"action":"plant_choice_click",
-                       "plant_no":planted+1,"plot_no":plot_no,"x":377.0,"y":687.0})
+                       "plant_no":planted+1,"plot_no":plot_no,
+                       "x":choice_x,"y":choice_y,"ui":"2026-12-choice-strip"})
         print("[VISION]",events[-1],flush=True)
         time.sleep(1.8)
 
         mid=screenshot_img(page)
         if plant_panel_present(mid):
+            # 某些帧第一次点击只选中卡片；再点一次选择条确认。
+            page.mouse.click(choice_x,choice_y)
+            events.append({"t":round(time.time(),2),"action":"plant_choice_retry",
+                           "plant_no":planted+1,"plot_no":plot_no,
+                           "x":choice_x,"y":choice_y})
+            print("[VISION]",events[-1],flush=True)
+            time.sleep(1.5)
+            mid=screenshot_img(page)
+
+        if plant_panel_present(mid):
+            # 兼容“先选灵植，再点目标地块”的旧交互。
             page.mouse.click(x,y)
             events.append({"t":round(time.time(),2),"action":"plant_target_after_choice",
                            "plant_no":planted+1,"plot_no":plot_no,
