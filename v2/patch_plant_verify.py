@@ -1,4 +1,5 @@
 from pathlib import Path
+# 2026-12 planting UI hotfix: selection strip moved below the plant card.
 
 p = Path("v2/probe_popup.py")
 s = p.read_text(encoding="utf-8")
