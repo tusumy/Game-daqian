@@ -175,9 +175,6 @@ def probe_one_plant(page, events):
                        "x":choice_x,"y":choice_y,"ui":"2026-12-choice-strip"})
         print("[VISION]",events[-1],flush=True)
         time.sleep(1.8)
-        if planted == 0:
-            page.screenshot(path=str(OUT/"debug_after_choice_click.png"),full_page=True)
-
         mid=screenshot_img(page)
         if plant_panel_present(mid):
             # 某些帧第一次点击只选中卡片；再点一次选择条确认。
@@ -199,9 +196,6 @@ def probe_one_plant(page, events):
                        "panel_before_target":bool(plant_panel_present(mid))})
         print("[VISION]",events[-1],flush=True)
         time.sleep(2.0)
-        if planted == 0:
-            page.screenshot(path=str(OUT/"debug_after_target_click.png"),full_page=True)
-
         # 回点同一格，只要不再出现选种面板，就说明地块已经占用。
         page.mouse.click(x,y)
         time.sleep(1.2)
