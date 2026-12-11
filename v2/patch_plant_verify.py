@@ -187,16 +187,16 @@ def probe_one_plant(page, events):
             time.sleep(1.5)
             mid=screenshot_img(page)
 
-        if plant_panel_present(mid):
-            # 兼容“先选灵植，再点目标地块”的旧交互。
-            page.mouse.click(x,y)
-            events.append({"t":round(time.time(),2),"action":"plant_target_after_choice",
-                           "plant_no":planted+1,"plot_no":plot_no,
-                           "x":round(x,1),"y":round(y,1)})
-            print("[VISION]",events[-1],flush=True)
-            time.sleep(2.0)
-        else:
-            time.sleep(1.0)
+        # 2026-12 当前交互已经变为“两段式”：
+        # 选择灵植只会收起面板，不会自动落种；随后必须再点原空地确认。
+        # 即使面板仍在，也同样点目标地块，兼容旧的“先选后落点”状态。
+        page.mouse.click(x,y)
+        events.append({"t":round(time.time(),2),"action":"plant_target_after_choice",
+                       "plant_no":planted+1,"plot_no":plot_no,
+                       "x":round(x,1),"y":round(y,1),
+                       "panel_before_target":bool(plant_panel_present(mid))})
+        print("[VISION]",events[-1],flush=True)
+        time.sleep(2.0)
 
         # 回点同一格，只要不再出现选种面板，就说明地块已经占用。
         page.mouse.click(x,y)
